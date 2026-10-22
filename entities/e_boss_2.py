@@ -7,11 +7,14 @@ from .item import Item                  # item
 # 敵クラス(固定敵_攻撃なし)
 class E_Boss_2:
     #定数
-    ARMER = 3
-    MOVE_RIGHT = 1376   # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
-    MOVE_LEFT = 1280    # 移動左端(160マス目 * 8ドット)
-    FIRE1 = 10          # 攻撃間隔前半
-    FIRE2 = 5           # 攻撃間隔後半
+    ARMER = 100
+    WALK_SPEED = 0.1
+    MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
+    MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
+    FIRE1 = 10              # 攻撃間隔前半
+    FIRE1_IN_COOLTIME = 5   # 攻撃停止判定の弾数
+    FIRE1_COOLTIME = 60     # クールタイム
+    FIRE2 = 5               # 攻撃間隔後半
     enemy_bullets = []  # 敵の弾のリスト
 
     # 敵を初期化してゲームに登録する
@@ -19,20 +22,25 @@ class E_Boss_2:
         self.game = game
         self.x = x
         self.y = y - 16                 # 初期位置を画面外へ
-        self.dx = 1
-        self.dy = 1
+        self.dx = 0
+#        self.dx = E_Boss_2.WALK_SPEED * dir
+        self.dy = 0
         self.type = type
         self.dir = dir    
+        self.armor = E_Boss_2.ARMER     # 装甲
+        self.count = 0                  # 制御用カウント
+        self.countBullet = 0            # 弾数カウント
+        self.countCooltime = 0          # クールタイムカウント
+
         self.fire_timer = 0             # 攻撃タイマー
         self.suki_timer = 0             # 攻撃の隙タイマー
-        self.countMove = 0              # 移動制御用のカウント
         self.countShot = 4              # 弾数のカウント
-        self.armor = E_Boss_2.ARMER     # 装甲
+        self.mode = 0                   # 行動切り替え用 
         self.isStart = False            # 
         self.isAtk = False              # 
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
-        self.hit_area = (0, 0, 32, 16)    # 当たり判定の領域 (x1,y1,x2,y2) 
+        self.hit_area = (0, 0, 16, 16)    # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
@@ -78,9 +86,79 @@ class E_Boss_2:
             return                          # 処理終了
     # 敵を更新する
     def update(self):
-        self.countMove += 1
+        # 0.着地して待機
+        if self.mode == 0:
+            self.count += 1
+            if self.count == 60:
+                self.count = 0
+                self.countBullet = E_Boss_2.FIRE1_IN_COOLTIME
+                self.countCooltime = E_Boss_2.FIRE1_COOLTIME
+                self.mode = 1
+                print("to mode1")
+        # 1.弾A攻撃(しゃがみ回避可能)
+        elif self.mode == 1:
+#            print(self.countBullet)
+            if self.countBullet > 0:
+                if self.count > 0:
+                    self.count -= 1
+                else:  # 弾を発射する
+                    self.game.enemy_bullets.append(
+                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, 1, 0, self.dir, 0)
+                    )
+                    self.count = E_Boss_2.FIRE1
+                    self.countBullet -= 1
+            else:
+                if self.countCooltime > 0:
+                    self.countCooltime -= 1
+                else:
+                    self.countBullet = E_Boss_2.FIRE1_IN_COOLTIME
+                    self.countCooltime = E_Boss_2.FIRE1_COOLTIME
+
+            """
+            if self.count < 0:
+                self.isAtk = False
+                # 隙の間隔
+                if self.suki_timer > 0:
+                    self.suki_timer -= 1
+                else:
+                    self.isAtk = True
+#                    self.count = 4
+
+            if self.isAtk == True:
+                # 弾の発射タイマーが0になったら攻撃
+                if self.fire_timer > 0:
+                    self.fire_timer -= 1
+                else:  # 弾を発射する
+                    self.game.enemy_bullets.append(
+                        Enemy_Bullet(self.game, self.x + 16, self.y + 16, 0, 1, self.dir, 0)
+                    )
+                    self.countShot -= 1
+                    # 攻撃タイマーをリセットする
+                    if self.armor > 10:
+                        self.fire_timer = E_Boss_2.FIRE1
+                        self.suki_timer = E_Boss_2.FIRE1
+                    elif self.armor <= 10:
+                        self.fire_timer = E_Boss_2.FIRE2
+                        self.suki_timer = E_Boss_2.FIRE2
+                # 隙の間隔
+                if self.suki_timer > 0:
+                    self.suki_timer -= 1
+                else:
+                    self.isAtk = True
+                    # タイマーをリセットする
+                    if self.armor > 10:
+                        self.suki_timer = 20
+                    elif self.armor <= 10:
+                        self.suki_timer = 10
+            """
         # 移動単位
-        self.dx = 1
+        self.dy = min(self.dy + 1, 3)
+        # 押し戻し処理
+        self.x, self.y = push_back(self.x, self.y, self.dx, self.dy, self.isRise)
+        # 移動
+        self.x += self.dx
+        # Y方向の移動はpush_backで制御している
+        """
         # 起動
         if self.game.player.x > 180 and self.isStart == False:
             self.isStart = True
@@ -125,7 +203,6 @@ class E_Boss_2:
                 elif self.armor <= 10:
                     self.fire_timer = E_Boss_2.FIRE2
                     self.suki_timer = E_Boss_2.FIRE2
-            """
             # 隙の間隔
             if self.suki_timer > 0:
                 self.suki_timer -= 1
@@ -136,11 +213,10 @@ class E_Boss_2:
                     self.suki_timer = 20
                 elif self.armor <= 10:
                     self.suki_timer = 10
-            """
 #            if self.countShot > 0:
 #                self.countShot -= 1
 #            else:
-
+        """
     # 敵を描画する
     def draw(self):
         # 4フレーム周期で0と8を交互に繰り返す
@@ -151,8 +227,8 @@ class E_Boss_2:
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
  #           pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y, 0, 0, 40, 32, 16, 0)
+            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16, 16, 0)
             pyxel.pal() #カラーパレット元に戻す
         else:
 #            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y, 0, 0, 40, 32, 16, 0)
+            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16, 16, 0)
