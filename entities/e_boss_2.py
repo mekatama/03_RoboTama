@@ -11,6 +11,7 @@ class E_Boss_2:
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
+    MODE1_2 = 3             # mode1 → mode2
     FIRE1 = 10              # 攻撃間隔前半
     FIRE1_IN_COOLTIME = 5   # 攻撃停止判定の弾数
     FIRE1_COOLTIME = 60     # クールタイム
@@ -31,6 +32,7 @@ class E_Boss_2:
         self.count = 0                  # 制御用カウント
         self.countBullet = 0            # 弾数カウント
         self.countCooltime = 0          # クールタイムカウント
+        self.countMode = 0              # mode切り替え用カウント
 
         self.fire_timer = 0             # 攻撃タイマー
         self.suki_timer = 0             # 攻撃の隙タイマー
@@ -93,6 +95,7 @@ class E_Boss_2:
                 self.count = 0
                 self.countBullet = E_Boss_2.FIRE1_IN_COOLTIME
                 self.countCooltime = E_Boss_2.FIRE1_COOLTIME
+                self.countMode = E_Boss_2.MODE1_2
                 self.mode = 1
                 print("to mode1")
         # 1.弾A攻撃(しゃがみ回避可能)
@@ -108,11 +111,21 @@ class E_Boss_2:
                     self.count = E_Boss_2.FIRE1
                     self.countBullet -= 1
             else:
-                if self.countCooltime > 0:
+                if self.countCooltime > 0:      # cooltime中
                     self.countCooltime -= 1
-                else:
+                else:                           # cooltime終了
                     self.countBullet = E_Boss_2.FIRE1_IN_COOLTIME
                     self.countCooltime = E_Boss_2.FIRE1_COOLTIME
+                    if self.countMode > 0:
+                        self.countMode -= 1
+                    else:                       # mode判定
+#                        self.countMode = 3
+                        self.mode = 2
+                        print("to mode2")
+                    
+        # 3.溜め→体当たりダッシュ(しゃがみ回避不可)
+        elif self.mode == 2:
+            pass
 
             """
             if self.count < 0:
