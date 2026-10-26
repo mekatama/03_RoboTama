@@ -15,6 +15,8 @@ class E_Boss_2:
     FIRE1 = 10              # 攻撃間隔前半
     FIRE1_IN_COOLTIME = 5   # 攻撃停止判定の弾数
     FIRE1_COOLTIME = 60     # クールタイム
+    MODE2_DASH_MAE = 60     # dash予兆
+
     FIRE2 = 5               # 攻撃間隔後半
     enemy_bullets = []  # 敵の弾のリスト
 
@@ -100,7 +102,6 @@ class E_Boss_2:
                 print("to mode1")
         # 1.弾A攻撃(しゃがみ回避可能)
         elif self.mode == 1:
-#            print(self.countBullet)
             if self.countBullet > 0:
                 if self.count > 0:
                     self.count -= 1
@@ -120,13 +121,19 @@ class E_Boss_2:
                         self.countMode -= 1
                     else:                       # mode判定
 #                        self.countMode = 3
+                        self.count = E_Boss_2.MODE2_DASH_MAE
                         self.mode = 2
                         print("to mode2")
-                    
-        # 3.溜め→体当たりダッシュ(しゃがみ回避不可)
+        # 2.溜め→体当たりダッシュ(しゃがみ回避不可)
         elif self.mode == 2:
-            pass
-
+            if self.count > 0:
+                self.count -= 1
+            else:  # dashする
+                print(self.x)
+                if self.x > 1280:
+                    self.dx = -1.5
+                else:
+                    self.dx = 0
             """
             if self.count < 0:
                 self.isAtk = False
