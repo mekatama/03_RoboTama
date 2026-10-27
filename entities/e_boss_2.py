@@ -128,6 +128,10 @@ class E_Boss_2:
         elif self.mode == 2:
             if self.count > 0:
                 self.count -= 1
+                # エフェクトを生成する
+                self.game.particles.append(
+                    Particle(self.game, self.x + 16, self.y + 8, -1, 2)
+                )
             else:  # dashする
                 print(self.x)
                 if self.x > 1280:
