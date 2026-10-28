@@ -11,11 +11,12 @@ class E_Boss_2:
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
-    MODE1_2 = 3             # mode1 → mode2
+    MODE1_2 = 1             # 【基本3、開発中1】mode1 → mode2
     FIRE1 = 10              # 攻撃間隔前半
     FIRE1_IN_COOLTIME = 5   # 攻撃停止判定の弾数
     FIRE1_COOLTIME = 60     # クールタイム
     MODE2_DASH_MAE = 60     # dash予兆
+    MODE2_DASH_COOLTIME = 60# dash後のクールタイム
 
     FIRE2 = 5               # 攻撃間隔後半
     enemy_bullets = []  # 敵の弾のリスト
@@ -35,6 +36,7 @@ class E_Boss_2:
         self.countBullet = 0            # 弾数カウント
         self.countCooltime = 0          # クールタイムカウント
         self.countMode = 0              # mode切り替え用カウント
+        self.isDash = False             # dash flag
 
         self.fire_timer = 0             # 攻撃タイマー
         self.suki_timer = 0             # 攻撃の隙タイマー
@@ -134,10 +136,15 @@ class E_Boss_2:
                 )
             else:  # dashする
                 print(self.x)
-                if self.x > 1280:
+                if self.x > 1296:
                     self.dx = -1.5
+                # 停止して振り向く
                 else:
                     self.dx = 0
+                    self.dir = -1
+#                    self.count = E_Boss_2.MODE2_DASH_MAE
+                    self.mode = 3
+                    print("to mode3")
             """
             if self.count < 0:
                 self.isAtk = False
@@ -251,8 +258,8 @@ class E_Boss_2:
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
  #           pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16, 16, 0)
+            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
             pyxel.pal() #カラーパレット元に戻す
         else:
 #            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16, 16, 0)
+            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
