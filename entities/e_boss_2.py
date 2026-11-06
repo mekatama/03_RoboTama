@@ -41,6 +41,7 @@ class E_Boss_2:
         self.countCooltime = 0          # クールタイムカウント
         self.countMode = 0              # mode切り替え用カウント
         self.isDash = False             # dash flag
+        self.flyMode = 0                # 浮遊制御 0:通常 1:上昇 2:浮遊
 
         self.fire_timer = 0             # 攻撃タイマー
         self.suki_timer = 0             # 攻撃の隙タイマー
@@ -139,27 +140,31 @@ class E_Boss_2:
                     Particle(self.game, self.x + 16, self.y + 8, -1, 2)
                 )
             else:  # dashする
-                print(self.x)
                 if self.x > 1296:
                     self.dx = -1.5
                 # 停止して振り向く
                 else:
                     self.dx = 0
                     self.dir = 1
-                    self.count = E_Boss_2.MODE3_SHOT_MAE
-                    self.countBullet = E_Boss_2.FIRE2_IN_COOLTIME
-                    self.countCooltime = E_Boss_2.FIRE2_COOLTIME
-                    self.countMode = E_Boss_2.MODE3_4
-                    self.mode = 3
-                    print("to mode3")
-        # 3.弾B放物線攻撃(ランダム要素入れたい)
+                    if self.y > 80:
+                        self.flyMode = 1
+                    else:
+                        self.flyMode = 2
+                        self.count = E_Boss_2.MODE3_SHOT_MAE
+                        self.countBullet = E_Boss_2.FIRE2_IN_COOLTIME
+                        self.countCooltime = E_Boss_2.FIRE2_COOLTIME
+                        self.countMode = E_Boss_2.MODE3_4
+                        self.mode = 3
+                        print("to mode3")
+        # 3.[浮遊]弾B放物線攻撃(ランダム要素入れたい)
         elif self.mode == 3:
             if self.countBullet > 0:
                 if self.count > 0:
                     self.count -= 1
                 else:  # 弾B放物線攻撃する
                     self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.6, 1.4), -3.5, self.dir, 1)
+                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.2, 1.5), -3.5, self.dir, 1)
+#                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.6, 1.4), -3.5, self.dir, 1)
                     )
                     self.count = E_Boss_2.FIRE2
                     self.countBullet -= 1
@@ -176,113 +181,24 @@ class E_Boss_2:
 #                        self.count = E_Boss_2.MODE2_DASH_MAE
                         self.mode = 4
                         print("to mode4")
-        # 4.
+        # 4.上昇→空中浮遊でplayerの頭上ホーミングしつつ下に攻撃
         elif self.mode == 4:
             print("mode4")
 
-            """
-            if self.count < 0:
-                self.isAtk = False
-                # 隙の間隔
-                if self.suki_timer > 0:
-                    self.suki_timer -= 1
-                else:
-                    self.isAtk = True
-#                    self.count = 4
-
-            if self.isAtk == True:
-                # 弾の発射タイマーが0になったら攻撃
-                if self.fire_timer > 0:
-                    self.fire_timer -= 1
-                else:  # 弾を発射する
-                    self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x + 16, self.y + 16, 0, 1, self.dir, 0)
-                    )
-                    self.countShot -= 1
-                    # 攻撃タイマーをリセットする
-                    if self.armor > 10:
-                        self.fire_timer = E_Boss_2.FIRE1
-                        self.suki_timer = E_Boss_2.FIRE1
-                    elif self.armor <= 10:
-                        self.fire_timer = E_Boss_2.FIRE2
-                        self.suki_timer = E_Boss_2.FIRE2
-                # 隙の間隔
-                if self.suki_timer > 0:
-                    self.suki_timer -= 1
-                else:
-                    self.isAtk = True
-                    # タイマーをリセットする
-                    if self.armor > 10:
-                        self.suki_timer = 20
-                    elif self.armor <= 10:
-                        self.suki_timer = 10
-            """
         # 移動単位
-        self.dy = min(self.dy + 1, 3)
+        if self.flyMode == 0:
+            self.dy = min(self.dy + 1, 3)
+        elif self.flyMode == 1:
+            self.dy = -1
+        else:
+            self.dy = 0
+
         # 押し戻し処理
         self.x, self.y = push_back(self.x, self.y, self.dx, self.dy, self.isRise)
         # 移動
         self.x += self.dx
         # Y方向の移動はpush_backで制御している
-        """
-        # 起動
-        if self.game.player.x > 180 and self.isStart == False:
-            self.isStart = True
-        # 登場
-        if self.countMove > 60 and self.isStart == True:
-            self.y += self.dy
-            if self.y > 40:
-                self.dy = 0
-                self.isAtk = True
-        # 左右移動
-        if self.y > 40:
-            if self.x >= E_Boss_2.MOVE_RIGHT:   # ここは実測した値を入れる
-                self.dir = -1
-            elif self.x <= E_Boss_2.MOVE_LEFT:  # ここは実測した値を入れる
-                self.dir = 1
-            # 移動
-            self.x += self.dx * self.dir
 
-        # 攻撃flag
-        if self.countShot < 0:
-            self.isAtk = False
-            # 隙の間隔
-            if self.suki_timer > 0:
-                self.suki_timer -= 1
-            else:
-                self.isAtk = True
-                self.countShot = 4
-
-        if self.isAtk == True:
-            # 弾の発射タイマーが0になったら攻撃
-            if self.fire_timer > 0:
-                self.fire_timer -= 1
-            else:  # 弾を発射する
-                self.game.enemy_bullets.append(
-                    Enemy_Bullet(self.game, self.x + 16, self.y + 16, 0, 1, self.dir, 0)
-                )
-                self.countShot -= 1
-                # 攻撃タイマーをリセットする
-                if self.armor > 10:
-                    self.fire_timer = E_Boss_2.FIRE1
-                    self.suki_timer = E_Boss_2.FIRE1
-                elif self.armor <= 10:
-                    self.fire_timer = E_Boss_2.FIRE2
-                    self.suki_timer = E_Boss_2.FIRE2
-            # 隙の間隔
-            if self.suki_timer > 0:
-                self.suki_timer -= 1
-            else:
-                self.isAtk = True
-                # タイマーをリセットする
-                if self.armor > 10:
-                    self.suki_timer = 20
-                elif self.armor <= 10:
-                    self.suki_timer = 10
-#            if self.countShot > 0:
-#                self.countShot -= 1
-#            else:
-        """
     # 敵を描画する
     def draw(self):
         # 4フレーム周期で0と8を交互に繰り返す

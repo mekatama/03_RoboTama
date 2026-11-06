@@ -7,7 +7,7 @@ from .particle import Particle          # 破壊時particle
 # プレイヤークラス
 class Player2:
     #定数
-    MOVE_SPEED = 1.4          # 移動速度
+    MOVE_SPEED = 1.4        # 移動速度
     DASH_SPEED = 10         # 特殊移動速度
     SHOT_INTERVAL0 = 6      # 通常弾の発射間隔
     SHOT_INTERVAL1 = 40     # 近接の発射間隔
