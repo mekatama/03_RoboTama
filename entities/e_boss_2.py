@@ -11,8 +11,8 @@ class E_Boss_2:
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
-    MODE1_2 = 1             # 【基本3、開発中1】mode1 → mode2
-    MODE3_4 = 3             # 【基本3、開発中1】mode3 → mode4
+    MODE1_2 = 0             # 【基本3、開発中1】mode1 → mode2
+    MODE3_4 = 0             # 【基本3、開発中1】mode3 → mode4
     FIRE1 = 10              # 攻撃A間隔前半
     FIRE1_IN_COOLTIME = 5   # 攻撃A停止判定の弾数
     FIRE1_COOLTIME = 60     # 攻撃A全体クールタイム
@@ -22,6 +22,9 @@ class E_Boss_2:
     FIRE2 = 10              # 攻撃B間隔前半
     FIRE2_IN_COOLTIME = 15  # 攻撃B停止判定の弾数
     FIRE2_COOLTIME = 60     # 攻撃B全体クールタイム
+    FIRE3 = 60              # 攻撃C間隔前半
+    FIRE3_IN_COOLTIME = 5   # 攻撃B停止判定の弾数
+    FIRE3_COOLTIME = 30     # 攻撃B全体クールタイム
 
     enemy_bullets = []  # 敵の弾のリスト
 
@@ -177,21 +180,50 @@ class E_Boss_2:
                     if self.countMode > 0:
                         self.countMode -= 1
                     else:                       # mode判定
+                        self.flyMode = 2
 #                        self.countMode = 3
 #                        self.count = E_Boss_2.MODE2_DASH_MAE
+                        self.countBullet = E_Boss_2.FIRE3_IN_COOLTIME
+                        self.countCooltime = E_Boss_2.FIRE3_COOLTIME
                         self.mode = 4
                         print("to mode4")
         # 4.上昇→空中浮遊でplayerの頭上ホーミングしつつ下に攻撃
         elif self.mode == 4:
-            print("mode4")
+            if self.y > 40:
+                self.flyMode = 1
+            else:
+                self.flyMode = 2
+                # 1. プレイヤーのX座標に時間差で追従
+                # 係数を小さくするほど、より遅れてゆっくり追従します
+                target_x = self.game.player.x
+                self.x += (target_x - self.x) * 0.05
+                # 
+                if self.countBullet > 0:
+                    if self.count > 0:
+                        self.count -= 1
+                    else:  # 弾を発射する
+                        self.game.enemy_bullets.append(
+                            Enemy_Bullet(self.game, self.x + 8, self.y +8, 0, 4, self.dir, 0)
+                        )
+                        self.count = E_Boss_2.FIRE3
+                        self.countBullet -= 1
+                else:
+                    if self.x < 1376:
+                        self.dx = 0.5
+                    else:
+                        self.dx = 0
+                        self.dir = -1
+                        self.mode = 5
+                        print("to mode5")
+
 
         # 移動単位
         if self.flyMode == 0:
-            self.dy = min(self.dy + 1, 3)
+            self.dy = min(self.dy + 1, 3)   # 通常
         elif self.flyMode == 1:
-            self.dy = -1
+            self.dy = -1                    # 上昇
         else:
-            self.dy = 0
+            self.dy = 0                     # 浮遊
 
         # 押し戻し処理
         self.x, self.y = push_back(self.x, self.y, self.dx, self.dy, self.isRise)
