@@ -54,7 +54,8 @@ class E_Boss_2:
         self.isAtk = False              # 
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
-        self.hit_area = (0, 0, 16, 16)    # 当たり判定の領域 (x1,y1,x2,y2) 
+        self.isMode4End = False         # mode4終了flag
+        self.hit_area = (0, 0, 16, 16)  # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
@@ -100,7 +101,6 @@ class E_Boss_2:
             return                          # 処理終了
     # 敵を更新する
     def update(self):
-        print(self.mode)
         # 0.着地して待機
         if self.mode == 0:
             self.count += 1
@@ -196,8 +196,9 @@ class E_Boss_2:
                 self.flyMode = 2
                 # 1. プレイヤーのX座標に時間差で追従
                 # 係数を小さくするほど、より遅れてゆっくり追従します
-                target_x = self.game.player.x
-                self.x += (target_x - self.x) * 0.05
+                if self.isMode4End == False:
+                    target_x = self.game.player.x
+                    self.x += (target_x - self.x) * 0.05
                 # 
                 if self.countBullet > 0:
                     if self.count > 0:
@@ -209,10 +210,12 @@ class E_Boss_2:
                         self.count = E_Boss_2.FIRE3
                         self.countBullet -= 1
                 else:
-                    if self.x <= 1376 and self.mode == 4:
+                    self.isMode4End = True
+                    if self.x <= 1376:
                         self.dx = 0.5
                         print(self.x)
                     else:
+                        self.count = 0
                         self.dx = 0
                         self.dir = -1
                         self.flyMode = 0
