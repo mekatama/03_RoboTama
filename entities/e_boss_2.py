@@ -100,6 +100,7 @@ class E_Boss_2:
             return                          # 処理終了
     # 敵を更新する
     def update(self):
+        print(self.mode)
         # 0.着地して待機
         if self.mode == 0:
             self.count += 1
@@ -208,13 +209,15 @@ class E_Boss_2:
                         self.count = E_Boss_2.FIRE3
                         self.countBullet -= 1
                 else:
-                    if self.x < 1376:
+                    if self.x <= 1376 and self.mode == 4:
                         self.dx = 0.5
+                        print(self.x)
                     else:
                         self.dx = 0
                         self.dir = -1
-                        self.mode = 5
-                        print("to mode5")
+                        self.flyMode = 0
+                        self.mode = 0
+                        print("to mode0")
 
 
         # 移動単位
