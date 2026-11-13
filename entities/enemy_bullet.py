@@ -1,5 +1,8 @@
 import pyxel
+from .particle import Particle  # 破壊時particle
 from constants import GRAVITY, TERMINAL_VELOCITY
+from collision import get_tile_type, in_collision, push_back
+from constants import TILE_SPIKE, TILE_WALL, TILE_ROAD
 
 # 弾クラス
 class Enemy_Bullet:
@@ -21,7 +24,7 @@ class Enemy_Bullet:
      # 弾にダメージを与える
     def add_damage(self):
         # 弾をリストから削除する
-        if self in self.game.enemy_bullets:    # 自機の弾リストに登録されている時
+        if self in self.game.enemy_bullets:    # 敵の弾リストに登録されている時
             self.game.enemy_bullets.remove(self)
 
    # 弾を更新する
@@ -47,7 +50,21 @@ class Enemy_Bullet:
             # 位置を更新する
             self.x += self.dx * self.bullet_speed * self.dir
             self.y += self.dy * self.bullet_speed
-       
+
+        # タイルとの当たり判定
+        for i in [1, 6]:
+            for j in [1, 6]:
+                x = self.x + j
+                y = self.y + i
+                tile_type = get_tile_type(x, y)
+                if tile_type == TILE_SPIKE:  # トゲ又に触れた時
+                    self.add_damage()
+                    return
+
+                if tile_type == TILE_WALL:  # 壁に触れた時
+                    self.add_damage()
+                    return
+
     # 弾を描画する
     def draw(self):
         if self.type == 2:
