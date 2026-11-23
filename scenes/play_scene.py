@@ -228,6 +228,15 @@ class PlayScene:
                 if enemy_bullet in enemy_bullets:  # 敵リストに登録されている時
                     enemy_bullets.remove(enemy_bullet)
 
+            # スプレッド弾を一定時間で消す
+            if enemy_bullet.is_alive == False:
+                if enemy_bullet.type == 3:
+                    print("play_scene")
+                    if enemy_bullet in enemy_bullets:  # 敵リストに登録されている時
+                        print("remove")
+                        enemy_bullets.remove(enemy_bullet)
+
+
          # 破壊時particlesを更新する
         for particle in particles.copy():
             particle.update()
