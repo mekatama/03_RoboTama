@@ -74,10 +74,7 @@ class Enemy_Bullet:
             self.hit_area = (3, 3, 12, 12)
 
             # 寿命
-            print(self.life_time)
-#            self.is_alive = False
             if self.life_time >= 20:
-                print("!!!")
                 self.is_alive = False
             # スプレッド弾は壁に当たっても即消滅しないよう、ここで update を抜ける
             return
@@ -106,8 +103,9 @@ class Enemy_Bullet:
     # 弾を描画する
     def draw(self):
         if self.type == 3:
-            pyxel.blt(self.x - 4, self.y - 4, 0, 48, 40, 16, 16, 0)
-#            pyxel.circ(self.x + 4, self.y + 4, 6, 7)
+            # 4フレーム周期で0と1を交互に繰り返す
+            u = pyxel.frame_count  // 2 % 2 * 1
+            pyxel.blt(self.x - 4, self.y - 4, 0, 48, 40, 16, 16, 0, 0, 1 + (0.1 * u))
         elif self.type == 2:
             pyxel.blt(self.x, self.y, 0, 24, 16, 8, 8, 0)
         else:
