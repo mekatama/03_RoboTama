@@ -20,7 +20,7 @@ class E_Boss_2:
     MODE2_DASH_COOLTIME = 60# dash後のクールタイム
     MODE3_SHOT_MAE = 60     # shot予兆
     FIRE2 = 10              # 攻撃B間隔前半
-    FIRE2_IN_COOLTIME = 15  # 攻撃B停止判定の弾数
+    FIRE2_IN_COOLTIME = 3  # 攻撃B停止判定の弾数
     FIRE2_COOLTIME = 60     # 攻撃B全体クールタイム
     FIRE3 = 60              # 攻撃C間隔前半
     FIRE3_IN_COOLTIME = 5   # 攻撃B停止判定の弾数
@@ -167,7 +167,7 @@ class E_Boss_2:
                     self.count -= 1
                 else:  # 弾B放物線攻撃する
                     self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.2, 1.5), -3.5, self.dir, 1)
+                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.2, 1.5), -3.5, self.dir, 5)
 #                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.6, 1.4), -3.5, self.dir, 1)
                     )
                     self.count = E_Boss_2.FIRE2
@@ -205,7 +205,7 @@ class E_Boss_2:
                         self.count -= 1
                     else:  # 弾を発射する
                         self.game.enemy_bullets.append(
-                            Enemy_Bullet(self.game, self.x + 8, self.y +8, 0, 4, self.dir, 0)
+                            Enemy_Bullet(self.game, self.x + 8, self.y +8, 0, 4, self.dir, 4)
                         )
                         self.count = E_Boss_2.FIRE3
                         self.countBullet -= 1
