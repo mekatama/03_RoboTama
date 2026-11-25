@@ -34,7 +34,6 @@ class E_Boss_2:
         self.x = x
         self.y = y - 16                 # 初期位置を画面外へ
         self.dx = 0
-#        self.dx = E_Boss_2.WALK_SPEED * dir
         self.dy = 0
         self.type = type
         self.dir = dir    

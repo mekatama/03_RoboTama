@@ -23,7 +23,7 @@ class Enemy_Bullet:
         self.is_alive = True
         self.is_spBom = False
         self.is_spBomOnce = False
-        self.hit_area = (2, 2, 5, 5)  # 当たり判定領域
+        self.hit_area = (2, 2, 6, 6)  # 当たり判定領域
 
      # 弾にダメージを与える
     def add_damage(self):
@@ -69,7 +69,7 @@ class Enemy_Bullet:
             #生存時間カウント
             self.life_time += 1
             # 当たり判定領域
-            self.hit_area = (3, 3, 12, 12)
+            self.hit_area = (-3, -3, 11, 11)
             # 寿命
             if self.life_time >= 20:
                 self.is_alive = False
@@ -122,3 +122,8 @@ class Enemy_Bullet:
             pyxel.blt(self.x, self.y, 0, 24, 16, 8, 8, 0)
         else:
             pyxel.blt(self.x, self.y, 0, 0, 16, 8, 8, 0)
+
+        # デバッグ用：センサーの範囲を薄い赤で表示
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
