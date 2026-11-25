@@ -54,7 +54,7 @@ class E_Boss_2:
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
         self.isMode4End = False         # mode4終了flag
-        self.hit_area = (0, 0, 16, 16)  # 当たり判定の領域 (x1,y1,x2,y2) 
+        self.hit_area = (0, -8, 16, 8)  # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
@@ -251,3 +251,8 @@ class E_Boss_2:
         else:
 #            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
             pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
+
+        # デバッグ用：センサーの範囲を薄い赤で表示
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
