@@ -181,23 +181,25 @@ class PlayScene:
             player_bullet.update()
             # 弾(プレイヤー)と敵が接触したら消去
             for enemy in enemies.copy():
-                if check_collision(enemy, player_bullet):
- #                   player_bullet.add_damage()  # 自機の弾にダメージを与える
-                    if player_bullet.type == 1:
-                        enemy.add_damage(player_bullet.ATK_POWER_MELLE)
-                    else:
-                        player_bullet.add_damage()  # 自機の弾にダメージを与える
-                        enemy.add_damage(player_bullet.ATK_POWER_N)          # 敵にダメージを与える
-#                    pass
+                if game.isBoss2Demo == False:   # BOSS演出時は当たり判定無効
+                    if check_collision(enemy, player_bullet):
+    #                   player_bullet.add_damage()  # 自機の弾にダメージを与える
+                        if player_bullet.type == 1:
+                            enemy.add_damage(player_bullet.ATK_POWER_MELLE)
+                        else:
+                            player_bullet.add_damage()  # 自機の弾にダメージを与える
+                            enemy.add_damage(player_bullet.ATK_POWER_N)          # 敵にダメージを与える
+    #                    pass
 
         # 敵を更新する
         for enemy in enemies.copy():
             enemy.update()
             # プレイヤーと敵が接触したらゲームオーバー
             if player is not None:
-                if check_collision(enemy, player):
-                    if player.isDead == False:
-                        player.isDead = True
+                if game.isBoss2Demo == False:   # BOSS演出時は当たり判定無効
+                    if check_collision(enemy, player):
+                            if player.isDead == False:
+                                player.isDead = True
 
             # 敵が画面の左右端または下端から外に出たら削除する
             if (

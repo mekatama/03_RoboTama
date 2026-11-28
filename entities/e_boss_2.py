@@ -7,7 +7,7 @@ from .item import Item                  # item
 # 敵クラス(固定敵_攻撃なし)
 class E_Boss_2:
     #定数
-    ARMER = 100
+    ARMER = 5
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
@@ -19,8 +19,8 @@ class E_Boss_2:
     MODE2_DASH_MAE = 60     # dash予兆
     MODE2_DASH_COOLTIME = 60# dash後のクールタイム
     MODE3_SHOT_MAE = 60     # shot予兆
-    FIRE2 = 10              # 攻撃B間隔前半
-    FIRE2_IN_COOLTIME = 3  # 攻撃B停止判定の弾数
+    FIRE2 = 20              # 攻撃B間隔前半
+    FIRE2_IN_COOLTIME = 10  # 攻撃B停止判定の弾数
     FIRE2_COOLTIME = 60     # 攻撃B全体クールタイム
     FIRE3 = 60              # 攻撃C間隔前半
     FIRE3_IN_COOLTIME = 5   # 攻撃B停止判定の弾数
@@ -49,17 +49,20 @@ class E_Boss_2:
         self.suki_timer = 0             # 攻撃の隙タイマー
         self.countShot = 4              # 弾数のカウント
         self.mode = 0                   # 行動切り替え用 
+        self.countDeadDemo = 0          # 撃破演出制御カウント
         self.isStart = False            # 
         self.isAtk = False              # 
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
         self.isMode4End = False         # mode4終了flag
+#        self.isBossDead = False             # 撃破演出起動flag
         self.hit_area = (0, -8, 16, 8)  # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
         self.armor -= power
         if self.armor <= 0:  # 
+            """
             # 爆発エフェクトを生成する
             self.game.particles.append(
                 Particle(self.game, self.x + 4, self.y + 4, 0, 6)
@@ -85,12 +88,16 @@ class E_Boss_2:
             self.game.items.append(
                 Item(self.game, self.x, self.y, 1)
             )
-            # BOSS1死亡flag立てる
-            if self.game.isBoss2Kill == False:
-                self.game.isBoss2Kill = True
+            """
+            # 撃破演出起動(gamepyのflag)
+            self.game.isBoss2Demo = True
+
+            # BOSS2死亡flag立てる
+#            if self.game.isBoss2Kill == False:
+#                self.game.isBoss2Kill = True
             # 敵をリストから削除する
-            if self in self.game.enemies:  # 敵リストに登録されている時
-                self.game.enemies.remove(self)
+#            if self in self.game.enemies:  # 敵リストに登録されている時
+#                self.game.enemies.remove(self)
             # スコアを加算する
     #        self.game.score += self.level * 10
         else:
@@ -220,6 +227,24 @@ class E_Boss_2:
                         self.flyMode = 0
                         self.mode = 0
                         print("to mode0")
+
+
+        # 撃破演出
+        if self.game.isBoss2Demo ==True:
+            self.countDeadDemo += 1
+            self.flyMode = 2            # 浮遊mode扱いにする
+            if self.countDeadDemo == 1:
+                self.dx = pyxel.rndf(-1.5, 1.5)
+                self.dy = pyxel.rndf(-1.5, 1.5)
+            if self.countDeadDemo == 10:
+                self.dx = pyxel.rndf(-1.5, 1.5)
+                self.dy = pyxel.rndf(-1.5, 1.5)
+            if self.countDeadDemo == 20:
+                self.dx = pyxel.rndf(-1.5, 1.5)
+                self.dy = pyxel.rndf(-1.5, 1.5)
+             # BOSS2死亡flag立てる
+#            if self.game.isBoss2Kill == False:
+#                self.game.isBoss2Kill = True
 
 
         # 移動単位

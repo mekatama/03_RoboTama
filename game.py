@@ -31,6 +31,7 @@ class Game:
         self.score = 0  # 得点
         self.isBoss1Kill = False    # Boss1死亡flag
         self.isBoss2Kill = False    # Boss2死亡flag
+        self.isBoss2Demo = False    # Boss2撃破演出flag
         self.cam_x = 0              # 多重スクロール用
         self.old_cam_x = 0          # 多重スクロール用
         self.far_x = 0          # 多重スクロール用(遠景)
