@@ -115,7 +115,7 @@ class E_Boss_1:
                 self.fire_timer -= 1
             else:  # 弾を発射する
                 self.game.enemy_bullets.append(
-                    Enemy_Bullet(self.game, self.x + 16, self.y + 16, 0, 1, self.dir, 0)
+                    Enemy_Bullet(self.game, self.x + 12, self.y + 12, 0, 1, self.dir, 0)
                 )
                 self.countShot -= 1
                 # 攻撃タイマーをリセットする
@@ -143,16 +143,20 @@ class E_Boss_1:
 
     # 敵を描画する
     def draw(self):
-        # 4フレーム周期で0と8を交互に繰り返す
-        u = pyxel.frame_count  // 4 % 2 * 8
+        # 4フレーム周期で0と16を交互に繰り返す
+        u = pyxel.frame_count  // 4 % 2 * 32
+        print(u)
         if self.is_damaged:
             #ダメージ演出
             self.is_damaged = False
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
- #           pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y, 0, 0, 40, 32, 16, 0)
+            pyxel.blt(self.x, self.y, 0, u, 144, 32, 16, 15)
             pyxel.pal() #カラーパレット元に戻す
         else:
-#            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y, 0, 0, 40, 32, 16, 0)
+            pyxel.blt(self.x, self.y, 0, u, 144, 32, 16, 15)
+
+        # デバッグ用：センサーの範囲を薄い赤で表示
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)

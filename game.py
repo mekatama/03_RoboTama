@@ -4,6 +4,10 @@ from constants import SCROLL_SPEED
 
 # ゲームクラス
 class Game:
+    #定数
+    DURATION = 30   # カメラシェイクの残りフレーム数
+    MAGNITUDE = 3   # カメラシェイク揺れの強さ(ピクセル)
+
     # ゲームを初期化する
     def __init__(self):
         # Pyxelを初期化する
@@ -34,8 +38,10 @@ class Game:
         self.isBoss2Demo = False    # Boss2撃破演出flag
         self.cam_x = 0              # 多重スクロール用
         self.old_cam_x = 0          # 多重スクロール用
-        self.far_x = 0          # 多重スクロール用(遠景)
-        self.far2_x = 0          # 多重スクロール用(遠景)
+        self.far_x = 0              # 多重スクロール用(遠景)
+        self.far2_x = 0             # 多重スクロール用(遠景)
+        self.shake_timer = Game.DURATION        # カメラシェイクの残りフレーム数
+        self.shake_magnitude = Game.MAGNITUDE   # カメラシェイク揺れの強さ(ピクセル)
          # シーンをタイトル画面に変更する
         self.change_scene("title")
 
@@ -68,8 +74,23 @@ class Game:
         # 次のフレームのために今のカメラ位置を保存
         self.old_cam_x = self.cam_x
 
-        draw_x1 = self.far_x
-        draw_x2 = self.far2_x
+#        if self.isBoss2Demo == True:
+        # カメラシェイクのオフセット計算（本来の cam_x / far_x には混ぜない）
+        shake_x = 0
+        shake_y = 0
+        if self.shake_timer > 0:
+            shake_x = pyxel.rndf(-self.shake_magnitude, self.shake_magnitude)
+            shake_y = pyxel.rndf(-self.shake_magnitude, self.shake_magnitude)
+            self.shake_timer -= 1
+
+        draw_x1 = self.far_x + shake_x
+        draw_x2 = self.far2_x + shake_x
+        draw_cam_x = self.cam_x + shake_x
+        draw_cam_y = shake_y
+#        else:
+#            draw_x1 = self.far_x
+#            draw_x2 = self.far2_x
+
         pyxel.bltm(draw_x1, 0, 2, self.screen_x, 0, 256, 128, 15)     # 奥BG
         pyxel.bltm(draw_x2, 0, 4, self.screen_x, 0, 256, 128, 15)     # 奥BG
         pyxel.bltm(0, 0, 3, self.screen_x, 0, 128, 128, 15)  # 手前BG(0番抜け色)

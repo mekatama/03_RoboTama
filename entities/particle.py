@@ -17,7 +17,7 @@ class Particle:
         self.y = y
         self.dir = dir      # playerの方向
         self.type = type    # 0:全方位 1:弾軌跡 2:dash 3:walk 4:破片 5:hit 6:敵爆発 7:敵爆発(ランダム)
-                            # 8:item取得 9:放物線 10:近接攻撃用 11:player発見
+                            # 8:item取得 9:放物線 10:近接攻撃用 11:player発見 12:BOSS撃破
         self.timer = 0
         self.count = 0
         self.speed = 2.5    # 速度
@@ -158,6 +158,14 @@ class Particle:
             # 寿命
             if self.count >= 12:
                 self.is_alive = False
+        # BOSS撃破
+        elif self.type == 12:
+#            self.count += 1
+            # 半径を大きくする
+            self.radius += 2
+            # 半径が最大になったら爆発エフェクトリストから登録を削除する
+            if self.radius > 100:
+                self.is_alive = False
 
     def draw(self):
         self.rot += 10
@@ -175,7 +183,7 @@ class Particle:
         elif self.type == 7:
             pyxel.circ(self.x, self.y, self.radius, 7)
             pyxel.circb(self.x, self.y, self.radius, 10)
-        elif self.type == 8:
+        elif self.type == 8 or self.type == 12:
             pyxel.circb(self.x, self.y, self.radius, 10)
         elif self.type == 9:
             pyxel.pset(self.x, self.y, 10)

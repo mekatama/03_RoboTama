@@ -43,7 +43,7 @@ class E_Boss_2:
         self.countCooltime = 0          # クールタイムカウント
         self.countMode = 0              # mode切り替え用カウント
         self.isDash = False             # dash flag
-        self.flyMode = 0                # 浮遊制御 0:通常 1:上昇 2:浮遊
+        self.flyMode = 0                # 浮遊制御 0:通常 1:上昇 2:浮遊 3:BOSS2演出用
 
         self.fire_timer = 0             # 攻撃タイマー
         self.suki_timer = 0             # 攻撃の隙タイマー
@@ -231,20 +231,72 @@ class E_Boss_2:
 
         # 撃破演出
         if self.game.isBoss2Demo ==True:
+            self.mode = 5
             self.countDeadDemo += 1
-            self.flyMode = 2            # 浮遊mode扱いにする
-            if self.countDeadDemo == 1:
-                self.dx = pyxel.rndf(-1.5, 1.5)
-                self.dy = pyxel.rndf(-1.5, 1.5)
-            if self.countDeadDemo == 10:
-                self.dx = pyxel.rndf(-1.5, 1.5)
-                self.dy = pyxel.rndf(-1.5, 1.5)
-            if self.countDeadDemo == 20:
-                self.dx = pyxel.rndf(-1.5, 1.5)
-                self.dy = pyxel.rndf(-1.5, 1.5)
-             # BOSS2死亡flag立てる
-#            if self.game.isBoss2Kill == False:
-#                self.game.isBoss2Kill = True
+            self.flyMode = 3                    # 演出mode扱いにする
+            if 1 <= self.countDeadDemo <= 25:   # 
+                if self.countDeadDemo % 5 == 1: # 5count毎に分岐
+                    # 1, 6, 11, 16, 21フレーム目：ランダム移動
+                    self.dx = pyxel.rndf(-1.5, 1.5)
+                    self.dy = pyxel.rndf(-1.5, 1.5)
+                    # 爆発エフェクトを生成する
+                    self.game.particles.append(
+                        Particle(self.game, self.x + 8, self.y + 4, 0, 6)
+                    )
+                    # 爆発(ランダム)エフェクトを生成する
+                    for i in range(4):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y + 4, 0, 7)
+                        )
+                    # 破片
+                    num_particles = pyxel.rndi(3, 6) # 飛び散る数をランダムに
+                    for i in range(num_particles):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y + 4, 1, 9)
+                        )
+                    num_particles = pyxel.rndi(3, 6) # 飛び散る数をランダムに
+                    for i in range(num_particles):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y + 4, -1, 9)
+                        )
+                elif self.countDeadDemo % 5 == 0:
+                    # 5, 10, 15, 20, 25フレーム目：停止
+                    self.dx = 0
+                    self.dy = 0             
+            if 26 <= self.countDeadDemo <= 50:   # 
+                if self.countDeadDemo % 3 == 1: # 3count毎に分岐
+                    # 爆発エフェクトを生成する
+                    self.game.particles.append(
+                        Particle(self.game, self.x + 8, self.y, 0, 6)
+                    )
+                    # 爆発(ランダム)エフェクトを生成する
+                    for i in range(4):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y, 0, 7)
+                        )
+                    # 破片
+                    num_particles = pyxel.rndi(3, 6) # 飛び散る数をランダムに
+                    for i in range(num_particles):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y, 1, 9)
+                        )
+                    num_particles = pyxel.rndi(3, 6) # 飛び散る数をランダムに
+                    for i in range(num_particles):
+                        self.game.particles.append(
+                            Particle(self.game, self.x + 8, self.y, -1, 9)
+                        )
+            if self.countDeadDemo == 51:   #
+                # エフェクト生成
+                self.game.particles.append(
+                    Particle(self.game, self.x + 8, self.y, 0, 12)
+                )
+            if self.countDeadDemo == 55:   #
+                # 敵をリストから削除する
+                if self in self.game.enemies:  # 敵リストに登録されている時
+                    self.game.enemies.remove(self)
+                # BOSS2死亡flag立てる
+                if self.game.isBoss2Kill == False:
+                    self.game.isBoss2Kill = True
 
 
         # 移動単位
@@ -252,8 +304,10 @@ class E_Boss_2:
             self.dy = min(self.dy + 1, 3)   # 通常
         elif self.flyMode == 1:
             self.dy = -1                    # 上昇
-        else:
+        elif self.flyMode == 2:
             self.dy = 0                     # 浮遊
+        else:
+            pass
 
         # 押し戻し処理
         self.x, self.y = push_back(self.x, self.y, self.dx, self.dy, self.isRise)
@@ -276,8 +330,9 @@ class E_Boss_2:
         else:
 #            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
             pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
-
+        """
         # デバッグ用：センサーの範囲を薄い赤で表示
         width = self.hit_area[2] - self.hit_area[0]
         hight = self.hit_area[3] - self.hit_area[1]
         pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
+        """

@@ -128,3 +128,8 @@ class E_Noppo:
             pyxel.pal() #カラーパレット元に戻す
         else:
             pyxel.blt(self.x, self.y - 8, 0, 32 + u, self.type * 8 + 40, 8 * self.dir, 16, 15)
+
+        # デバッグ用：センサーの範囲を薄い赤で表示
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
