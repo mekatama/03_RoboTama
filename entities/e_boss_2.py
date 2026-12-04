@@ -124,7 +124,7 @@ class E_Boss_2:
                     self.count -= 1
                 else:  # 弾を発射する
                     self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, 1, 0, self.dir, 0)
+                        Enemy_Bullet(self.game, self.x - 4, self.y - 4, 1, 0, self.dir, 0)
                     )
                     self.count = E_Boss_2.FIRE1
                     self.countBullet -= 1
@@ -173,8 +173,7 @@ class E_Boss_2:
                     self.count -= 1
                 else:  # 弾B放物線攻撃する
                     self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.2, 1.5), -3.5, self.dir, 5)
-#                        Enemy_Bullet(self.game, self.x - 4, self.y - 3, pyxel.rndf(0.6, 1.4), -3.5, self.dir, 1)
+                        Enemy_Bullet(self.game, self.x - 1, self.y - 8, pyxel.rndf(0.2, 1.5), -3.5, self.dir, 5)
                     )
                     self.count = E_Boss_2.FIRE2
                     self.countBullet -= 1
@@ -211,7 +210,7 @@ class E_Boss_2:
                         self.count -= 1
                     else:  # 弾を発射する
                         self.game.enemy_bullets.append(
-                            Enemy_Bullet(self.game, self.x + 8, self.y +8, 0, 4, self.dir, 4)
+                            Enemy_Bullet(self.game, self.x + 4, self.y + 1, 0, 4, self.dir, 4)
                         )
                         self.count = E_Boss_2.FIRE3
                         self.countBullet -= 1
@@ -317,19 +316,25 @@ class E_Boss_2:
 
     # 敵を描画する
     def draw(self):
-        # 4フレーム周期で0と8を交互に繰り返す
-        u = pyxel.frame_count  // 4 % 2 * 8
+        # 4フレーム周期で0と16を交互に繰り返す
+        u = pyxel.frame_count  // 4 % 2 * 16
         if self.is_damaged:
             #ダメージ演出
             self.is_damaged = False
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
- #           pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
+            pyxel.blt(self.x, self.y - 8, 0, 32 + u, 56, 16 * self.dir, 16, 0)
             pyxel.pal() #カラーパレット元に戻す
         else:
-#            pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 120, 8 * self.dir, 8, 0)
-            pyxel.blt(self.x, self.y - 8, 0, 48, 56, 16 * self.dir, 16, 0)
+            if self.mode == 0 or self.mode == 1:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 56, 16 * self.dir, 16, 0)
+            if self.mode == 2:
+                pyxel.blt(self.x, self.y - 8, 0, 0, 72, 16 * self.dir, 16, 0)
+            if self.mode == 3:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 72, 16 * self.dir, 16, 0)
+            if self.mode == 4:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 88, 16 * self.dir, 16, 0)
+
         """
         # デバッグ用：センサーの範囲を薄い赤で表示
         width = self.hit_area[2] - self.hit_area[0]

@@ -143,9 +143,8 @@ class E_Boss_1:
 
     # 敵を描画する
     def draw(self):
-        # 4フレーム周期で0と16を交互に繰り返す
+        # 4フレーム周期で0と32を交互に繰り返す
         u = pyxel.frame_count  // 4 % 2 * 32
-        print(u)
         if self.is_damaged:
             #ダメージ演出
             self.is_damaged = False
