@@ -7,7 +7,7 @@ from .item import Item                  # item
 # 敵クラス(固定敵_攻撃なし)
 class E_Boss_2:
     #定数
-    ARMER = 5
+    ARMER = 10
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
@@ -323,7 +323,15 @@ class E_Boss_2:
             self.is_damaged = False
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
-            pyxel.blt(self.x, self.y - 8, 0, 32 + u, 56, 16 * self.dir, 16, 0)
+            if self.mode == 0 or self.mode == 1:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 56, 16 * self.dir, 16, 0)
+            if self.mode == 2:
+                pyxel.blt(self.x, self.y - 8, 0, 0, 72, 16 * self.dir, 16, 0)
+            if self.mode == 3:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 72, 16 * self.dir, 16, 0)
+            if self.mode == 4:
+                pyxel.blt(self.x, self.y - 8, 0, 32 + u, 88, 16 * self.dir, 16, 0)
+#            pyxel.blt(self.x, self.y - 8, 0, 32 + u, 56, 16 * self.dir, 16, 0)
             pyxel.pal() #カラーパレット元に戻す
         else:
             if self.mode == 0 or self.mode == 1:
