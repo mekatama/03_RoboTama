@@ -101,10 +101,10 @@ class Player2:
             # しゃがみ
             if pyxel.btn(pyxel.KEY_DOWN):
                 self.dx = 0
-                self.hit_area = (0, 4, 7, 7)  # しゃがみ当たり判定の領域 (x1,y1,x2,y2) 
+                self.hit_area = (0, 5, 8, 8)  # しゃがみ当たり判定の領域 (x1,y1,x2,y2) 
                 self.isDown = True
             elif pyxel.btnr(pyxel.KEY_DOWN):
-                self.hit_area = (0, 0, 7, 7)  # 立ち当たり判定の領域 (x1,y1,x2,y2) 
+                self.hit_area = (0, 0, 8, 8)  # 立ち当たり判定の領域 (x1,y1,x2,y2) 
                 self.isDown = False
             # 上向き
             if pyxel.btn(pyxel.KEY_UP):
@@ -260,6 +260,11 @@ class Player2:
             # 残弾数表示
             if self.type == 2:
                 pyxel.text(self.x - 4,  self.y - 6, "%i" %self.bulletNum, 7)
+
+        # デバッグ用
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
 
         # デバッグ用：センサーの範囲を薄い赤で表示  
 #        pyxel.rectb(self.sensor_x, self.sensor_y, Player2.RANGE_WIDTH, Player2.RANGE_HEIGHT, 8)

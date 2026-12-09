@@ -60,7 +60,7 @@ class Enemy_Bullet:
         # 2:等速直進(大)
         elif self.type == 2:
             # 当たり判定領域
-            self.hit_area = (1, 1, 6, 6)
+            self.hit_area = (1, 1, 7, 7)
             # 位置を更新する
             self.x += self.dx * self.bullet_speed * self.dir
             self.y += self.dy * self.bullet_speed

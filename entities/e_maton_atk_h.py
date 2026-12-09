@@ -26,7 +26,7 @@ class E_Maton_ATK_H:
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
         self.isFind = False             # player発見flag
-        self.hit_area = (0, 0, 7, 7)    # 当たり判定の領域 (x1,y1,x2,y2) 
+        self.hit_area = (-1, 0, 7, 8)    # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
@@ -98,7 +98,7 @@ class E_Maton_ATK_H:
                 dist = pyxel.sqrt(sq_dist)  # プレイヤーの方向速度1の値
                 if sq_dist < 90**2:  # プレイヤーとの距離が90未満の時
                     self.game.enemy_bullets.append(
-                        Enemy_Bullet(self.game, self.x, self.y, dx / dist, dy / dist, 1, 0)    # 敵の向き不問 
+                        Enemy_Bullet(self.game, self.x - 2, self.y - 2, dx / dist, dy / dist, 1, 0)    # 敵の向き不問 
                     )
                 # 攻撃タイマーをリセットする
                 self.fire_timer = 90
@@ -122,3 +122,10 @@ class E_Maton_ATK_H:
             pyxel.pal() #カラーパレット元に戻す
         else:
             pyxel.blt(self.x, self.y, 1, 8 + u, self.type * 8 + 88, 8 * self.dir, 8, 15)
+
+        """
+        # デバッグ用：センサーの範囲を薄い赤で表示
+        width = self.hit_area[2] - self.hit_area[0]
+        hight = self.hit_area[3] - self.hit_area[1]
+        pyxel.rectb(self.x + self.hit_area[0], self.y + self.hit_area[1], width, hight, 8)
+        """

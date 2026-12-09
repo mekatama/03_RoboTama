@@ -26,7 +26,7 @@ class E_Noppo:
         self.is_damaged = False         # ダメージを受けたかどうか
         self.isRise = False             # 上昇中flag
         self.isFind = False             # player発見flag
-        self.hit_area = (0, -7, 7, 7)    # 当たり判定の領域 (x1,y1,x2,y2) 
+        self.hit_area = (0, -8, 8, 8)    # 当たり判定の領域 (x1,y1,x2,y2) 
 
     # 敵にダメージを与える
     def add_damage(self, power):
@@ -104,7 +104,7 @@ class E_Noppo:
                 self.fire_timer -= 1
             else:  # 弾を発射する
                 self.game.enemy_bullets.append(
-                    Enemy_Bullet(self.game, self.x, self.y - 4, 0.8, 0, self.dir, 2)
+                    Enemy_Bullet(self.game, self.x, self.y - 2, 0.8, 0, self.dir, 2)
                 )
                 # 攻撃タイマーをリセットする
                 self.fire_timer = 90
@@ -124,7 +124,7 @@ class E_Noppo:
             self.is_damaged = False
             for i in range(1, 15):
                 pyxel.pal(i, 15)    #カラーパレットの色を置き換える
-            pyxel.blt(self.x, self.y - 8, 1, 32 + u, self.type * 8 + 40, 8 * self.dir, 16, 15, 0, 1.3)
+            pyxel.blt(self.x, self.y - 8, 1, 32 + u, self.type * 8 + 40, 8 * self.dir, 16, 15, 0, 1.2)
             pyxel.pal() #カラーパレット元に戻す
         else:
             pyxel.blt(self.x, self.y - 8, 0, 32 + u, self.type * 8 + 40, 8 * self.dir, 16, 15)

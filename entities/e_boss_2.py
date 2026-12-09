@@ -7,7 +7,7 @@ from .item import Item                  # item
 # 敵クラス(固定敵_攻撃なし)
 class E_Boss_2:
     #定数
-    ARMER = 10
+    ARMER = 50
     WALK_SPEED = 0.1
     MOVE_RIGHT = 1376       # 移動右端(176マス目 * 8ドット - 4マス目(boss幅) * 8ドット)
     MOVE_LEFT = 1280        # 移動左端(160マス目 * 8ドット)
